@@ -26,17 +26,11 @@ Main branch might be broken or incompatible with the frontend.
 ### Docker
 
 ```sh
-docker build -f Dockerfile -t afrodite-backend:dev .
-mkdir -p data config
-docker run --rm -it \
-  --name afrodite-backend \
-  -e RUST_LOG=info \
-  -u "$(id -u):$(id -g)" \
-  -v "$(pwd)/config:/config" \
-  -v "$(pwd)/data:/data" \
-  -p 3000:3000 \
-  afrodite-backend:dev server
+make run-docker-dev
 ```
+
+The command builds the Docker image and runs the backend with the
+[development config](#development-config).
 
 ### Ubuntu and MacOS
 
@@ -103,41 +97,14 @@ Command `make update-api-bindings` requires `openapi-generator-cli`.
 Check code located at `crates/config`, `crates/simple_backend_config`
 and `crates/manager_config` for all available config file options.
 
-### Simple config for debugging and development
+### Development config
 
-`config/server.toml`
+The [dev-config](dev-config) directory contains config for local development
+together with the frontend web development server. `make run-docker-dev`
+copies the files to the `config` directory and generates a VAPID key there
+unless the files already exist.
 
-```toml
-[[demo_accounts]]
-database_id = 0
-username = "username"
-password = "password"
-
-[grant_admin_access]
-email = "admin@example.com"
-debug_for_every_matching_new_account = true
-debug_match_only_email_domain = true
-```
-
-`config/simple_backend.toml`
-
-```toml
-[general]
-# Run backend in debug mode which
-#  - disables TLS config check,
-#  - adds additional info to some error messages,
-#  - enables Swagger UI on local bot API port and
-#  - changes other things as well.
-# Check backend code for details.
-debug = true
-debug_face_detection_result = true
-
-[socket]
-public_api = "127.0.0.1:3000"
-local_bot_api_port = 3001
-```
-
-With the above options Swagger UI will be available on
+With this config, Swagger UI is available on
 <http://localhost:3001/swagger-ui>.
 
 ## Questions and answers
