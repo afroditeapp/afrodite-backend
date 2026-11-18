@@ -68,6 +68,24 @@ run:
 run-release:
 	RUST_LOG=$${RUST_LOG:-info} cargo run --bin afrodite-backend --release -- server
 
+run-docker-dev: config/server.toml config/simple_backend.toml config/vapid_key.pem
+	mkdir -p data
+	docker build -t afrodite-backend:dev .
+	docker run --rm -it --network host \
+		-e RUST_LOG=$${RUST_LOG:-info} \
+		-u "$$(id -u):$$(id -g)" \
+		-v "$$(pwd)/config:/config" \
+		-v "$$(pwd)/data:/data" \
+		afrodite-backend:dev server
+
+config/%.toml: | dev-config/%.toml
+	mkdir -p config
+	cp $| $@
+
+config/vapid_key.pem:
+	mkdir -p config
+	openssl ecparam -name prime256v1 -genkey -noout -out $@
+
 fmt:
 	cargo +nightly fmt $(CARGO_CRATE_ARGS)
 check-fmt:

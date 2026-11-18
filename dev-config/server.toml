@@ -1,0 +1,9 @@
+[[demo_accounts]]
+database_id = 0
+username = "username"
+password = "password"
+
+[grant_admin_access]
+email = "admin@example.com"
+debug_for_every_matching_new_account = true
+debug_match_only_email_domain = true

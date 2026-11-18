@@ -1,0 +1,24 @@
+[general]
+# Run backend in debug mode which
+#  - disables TLS config check,
+#  - adds additional info to some error messages,
+#  - enables Swagger UI on local bot API port and
+#  - changes other things as well.
+# Check backend code for details.
+debug = true
+debug_face_detection_result = true
+
+[socket]
+public_api = "127.0.0.1:3000"
+local_bot_api_port = 3001
+
+# Frontend web development server
+[api]
+allowed_web_origins = ["http://localhost:51758"]
+
+[database.sqlite]
+
+# The web client requires a VAPID key
+[push_notifications.web]
+vapid_private_key_path = "vapid_key.pem"
+sub = "mailto:admin@example.com"
