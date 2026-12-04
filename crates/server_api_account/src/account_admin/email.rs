@@ -3,7 +3,9 @@ use axum::{
     extract::{Path, State},
 };
 use model::{AccountId, EventToClientInternal, Permissions};
-use model_account::{EmailAddressStateAdmin, InitEmailChangeAdmin, InitEmailChangeResult};
+use model_account::{
+    EmailAddressStateAdmin, InitEmailChangeAdmin, InitEmailChangeResult, SetEmailVerified,
+};
 use server_api::{
     S,
     app::{EventManagerProvider, ReadData, WriteData},
@@ -161,11 +163,71 @@ pub async fn post_admin_init_email_change(
     Ok(result.into())
 }
 
+pub const PATH_POST_SET_EMAIL_VERIFIED: &str = "/account_api/set_email_verified";
+
+/// Set email verification state for any account.
+///
+/// # Access
+///
+/// Permission [model::Permissions::admin_change_email_address] is required.
+#[utoipa::path(
+    post,
+    path = PATH_POST_SET_EMAIL_VERIFIED,
+    request_body = SetEmailVerified,
+    responses(
+        (status = 200, description = "Successful."),
+        (status = 401, description = "Unauthorized."),
+        (status = 500, description = "Internal server error."),
+    ),
+    security(("access_token" = [])),
+)]
+pub async fn post_set_email_verified(
+    State(state): State<S>,
+    Extension(api_caller_permissions): Extension<Permissions>,
+    Json(request): Json<SetEmailVerified>,
+) -> Result<(), StatusCode> {
+    ACCOUNT_ADMIN.post_set_email_verified.incr();
+
+    if !api_caller_permissions.admin_change_email_address {
+        return Err(StatusCode::INTERNAL_SERVER_ERROR);
+    }
+
+    let target_account = state.get_internal_id(request.account_id).await?;
+
+    db_write!(state, move |cmds| {
+        let changed = cmds
+            .account()
+            .email()
+            .set_email_verified(target_account, request.verified)
+            .await?;
+
+        if changed {
+            cmds.events()
+                .send_connected_event(
+                    target_account.uuid,
+                    EventToClientInternal::AccountStateChanged,
+                )
+                .await?;
+            cmds.events()
+                .send_connected_event(
+                    target_account.uuid,
+                    EventToClientInternal::EmailAddressStateChanged,
+                )
+                .await?;
+        }
+
+        Ok(())
+    })?;
+
+    Ok(())
+}
+
 create_open_api_router!(
     fn router_admin_email,
     get_email_address_state_admin,
     post_admin_cancel_email_change,
     post_admin_init_email_change,
+    post_set_email_verified,
 );
 
 create_counters!(
@@ -175,4 +237,5 @@ create_counters!(
     get_email_address_state_admin,
     post_admin_cancel_email_change,
     post_admin_init_email_change,
+    post_set_email_verified,
 );

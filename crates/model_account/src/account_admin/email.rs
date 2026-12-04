@@ -25,6 +25,12 @@ pub struct InitEmailChangeAdmin {
     pub new_email: EmailAddress,
 }
 
+#[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
+pub struct SetEmailVerified {
+    pub account_id: AccountId,
+    pub verified: bool,
+}
+
 fn default_true() -> bool {
     true
 }

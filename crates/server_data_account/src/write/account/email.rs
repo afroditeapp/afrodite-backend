@@ -329,6 +329,41 @@ impl WriteCommandsAccountEmail<'_> {
         })
     }
 
+    /// Set email verification state for an account.
+    ///
+    /// Returns `true` when the value changed and `false` when the account was
+    /// already in the requested state.
+    ///
+    /// When setting the value to `true` the pending email verification token is
+    /// cleared so that an old verification link can not be used anymore.
+    pub async fn set_email_verified(
+        &self,
+        id: AccountIdInternal,
+        verified: bool,
+    ) -> Result<bool, DataError> {
+        let account = self
+            .db_read(move |mut cmds| cmds.common().account(id))
+            .await?;
+
+        if account.email_verified() == verified {
+            return Ok(false);
+        }
+
+        self.0
+            .account()
+            .update_syncable_account_data(id, move |account| {
+                account.email_verified = verified;
+                Ok(())
+            })
+            .await?;
+
+        if verified {
+            self.clear_email_verification_token(id).await?;
+        }
+
+        Ok(true)
+    }
+
     /// Replace all email login tokens in a single DB transaction.
     pub async fn replace_all_email_login_tokens(
         &self,

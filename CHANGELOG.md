@@ -4,6 +4,8 @@
 
 ### Added
 
+- New admin API `POST /account_api/set_email_verified` for setting the
+  email verification state of any account.
 - Admin profile iterator filters `profile_name_contains` and `email_contains`
   (case insensitive substring match). `email_contains` matches current or
   pending email address.
