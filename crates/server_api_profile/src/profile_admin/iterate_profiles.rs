@@ -108,6 +108,9 @@ pub async fn get_admin_profile_iterator_page(
         if !can_view_ip_usage {
             filters.login_session_ip_country_is_not = None;
         }
+        if !can_view_email {
+            filters.email_contains = None;
+        }
     }
 
     if let Some(extra_info) = settings.extra_info.as_mut() {

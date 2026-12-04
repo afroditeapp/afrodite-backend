@@ -20,6 +20,7 @@ struct ProfileIteratorDbPage {
     data: Vec<ProfileIteratorPageData>,
     has_more_pages: bool,
     email_addresses: HashMap<i64, String>,
+    pending_email_changes: HashMap<i64, String>,
     login_session_infos: HashMap<i64, LoginSessionInfoInternal>,
 }
 
@@ -91,8 +92,8 @@ impl ReadCommandsProfileIterator<'_> {
             extra_info: settings.extra_info,
         };
 
-        let (data, has_more_pages, email_addresses, login_session_infos) = self
-            .db_read(move |mut cmds| {
+        let (data, has_more_pages, email_addresses, pending_email_changes, login_session_infos) =
+            self.db_read(move |mut cmds| {
                 let (data, has_more_pages) = cmds
                     .profile_admin()
                     .iterator()
@@ -100,10 +101,18 @@ impl ReadCommandsProfileIterator<'_> {
 
                 let account_db_ids: Vec<AccountIdDb> = data.iter().map(|v| v.id.id).collect();
 
-                let email_addresses = if extra_info.email_address {
+                let email_addresses = if extra_info.email_address || filters.any_email_filter() {
                     cmds.profile_admin()
                         .iterator()
                         .get_email_addresses(&account_db_ids)?
+                } else {
+                    vec![]
+                };
+
+                let pending_email_changes = if filters.any_email_filter() {
+                    cmds.profile_admin()
+                        .iterator()
+                        .get_pending_email_changes(&account_db_ids)?
                 } else {
                     vec![]
                 };
@@ -117,7 +126,13 @@ impl ReadCommandsProfileIterator<'_> {
                         vec![]
                     };
 
-                Ok((data, has_more_pages, email_addresses, login_session_infos))
+                Ok((
+                    data,
+                    has_more_pages,
+                    email_addresses,
+                    pending_email_changes,
+                    login_session_infos,
+                ))
             })
             .await
             .into_error()?;
@@ -125,6 +140,11 @@ impl ReadCommandsProfileIterator<'_> {
         let email_addresses: HashMap<i64, String> = email_addresses
             .into_iter()
             .filter_map(|(account_db_id, email)| Some((account_db_id.0, email?)))
+            .collect();
+
+        let pending_email_changes: HashMap<i64, String> = pending_email_changes
+            .into_iter()
+            .map(|(account_db_id, email)| (account_db_id.0, email))
             .collect();
 
         let login_session_infos: HashMap<i64, LoginSessionInfoInternal> = login_session_infos
@@ -136,12 +156,13 @@ impl ReadCommandsProfileIterator<'_> {
             data,
             has_more_pages,
             email_addresses,
+            pending_email_changes,
             login_session_infos,
         })
     }
 
     /// Collects response values from one database page. Accounts
-    /// filtered out by the online status filtering are skipped.
+    /// filtered out by the configured filters are skipped.
     async fn add_page_values(
         &self,
         values: &mut Vec<ProfileIteratorPageValue>,
@@ -151,6 +172,13 @@ impl ReadCommandsProfileIterator<'_> {
         ip_db: Option<&IpDb>,
     ) -> Result<(), DataError> {
         let online_filter = filters.account_online;
+
+        // Lowercase the filter values once instead of on every comparison.
+        let wanted_name_lowercase = filters
+            .profile_name_contains
+            .as_ref()
+            .map(|v| v.to_lowercase());
+        let wanted_email_lowercase = filters.email_contains.as_ref().map(|v| v.to_lowercase());
 
         for data in db_page.data {
             let account_db_id = data.id.id.0;
@@ -188,6 +216,29 @@ impl ReadCommandsProfileIterator<'_> {
                 && wanted_attestation_validity
                     != basic_app_attestation_valid(db_page.login_session_infos.get(&account_db_id))
                         .unwrap_or(false)
+            {
+                continue;
+            }
+
+            if let Some(wanted_name) = &wanted_name_lowercase
+                && !data
+                    .profile
+                    .profile_name
+                    .as_ref()
+                    .is_some_and(|name| contains_case_insensitive(name.as_str(), wanted_name))
+            {
+                continue;
+            }
+
+            if let Some(wanted_email) = &wanted_email_lowercase
+                && !db_page
+                    .email_addresses
+                    .get(&account_db_id)
+                    .is_some_and(|email| contains_case_insensitive(email, wanted_email))
+                && !db_page
+                    .pending_email_changes
+                    .get(&account_db_id)
+                    .is_some_and(|email| contains_case_insensitive(email, wanted_email))
             {
                 continue;
             }
@@ -279,6 +330,10 @@ impl ReadCommandsProfileIterator<'_> {
         .await
         .into_error()
     }
+}
+
+fn contains_case_insensitive(text: &str, wanted_lowercase: &str) -> bool {
+    text.to_lowercase().contains(wanted_lowercase)
 }
 
 /// Returns true if the latest login session IP country is the provided

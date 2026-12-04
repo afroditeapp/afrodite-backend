@@ -146,6 +146,26 @@ impl CurrentReadProfileIterator<'_> {
             .change_context(DieselDatabaseError::Execute)
     }
 
+    pub fn get_pending_email_changes(
+        &mut self,
+        account_db_ids: &[AccountIdDb],
+    ) -> Result<Vec<(AccountIdDb, String)>, DieselDatabaseError> {
+        use crate::schema::account_email_change;
+
+        if account_db_ids.is_empty() {
+            return Ok(vec![]);
+        }
+
+        account_email_change::table
+            .filter(account_email_change::account_id.eq_any(account_db_ids.to_vec()))
+            .select((
+                account_email_change::account_id,
+                account_email_change::email_change,
+            ))
+            .load(self.conn())
+            .change_context(DieselDatabaseError::Execute)
+    }
+
     pub fn profile_string_iteration_page(
         &mut self,
         content_type: ProfileStringModerationContentType,

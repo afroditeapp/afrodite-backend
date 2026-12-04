@@ -40,12 +40,28 @@ pub struct AccountFilters {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schema(nullable = false)]
     pub login_session_basic_app_attestation_validity: Option<bool>,
+    /// Includes accounts whose profile name contains the provided text
+    /// (case insensitive substring match). Accounts without a profile
+    /// name are not included.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub profile_name_contains: Option<String>,
+    /// Includes accounts whose current email address or pending email
+    /// address change contains the provided text (case insensitive
+    /// substring match).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub email_contains: Option<String>,
 }
 
 impl AccountFilters {
     pub fn any_login_session_filter(&self) -> bool {
         self.login_session_ip_country_is_not.is_some()
             || self.login_session_basic_app_attestation_validity.is_some()
+    }
+
+    pub fn any_email_filter(&self) -> bool {
+        self.email_contains.is_some()
     }
 }
 
