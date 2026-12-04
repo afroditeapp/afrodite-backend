@@ -252,6 +252,36 @@ impl CurrentReadAccountEmail<'_> {
         Ok(found_account)
     }
 
+    /// Find account ID by email address.
+    ///
+    /// If no account has the email address as its current email address,
+    /// the first account with a matching pending email address change is
+    /// returned.
+    pub fn account_id_from_email_or_pending_email(
+        &mut self,
+        email: EmailAddress,
+    ) -> Result<Option<AccountIdInternal>, DieselDatabaseError> {
+        if let Some(found) = self.account_id_from_email(email.clone())? {
+            return Ok(Some(found));
+        }
+
+        use crate::schema::{account_email_change, account_id};
+
+        let found_pending_account: Option<AccountIdInternal> = account_email_change::table
+            .inner_join(account_id::table)
+            .filter(account_email_change::email_change.eq(email))
+            .order((
+                account_email_change::email_change_unix_time,
+                account_email_change::account_id,
+            ))
+            .select(AccountIdInternal::as_select())
+            .first(self.conn())
+            .optional()
+            .into_db_error(())?;
+
+        Ok(found_pending_account)
+    }
+
     pub fn email_registration_limits(
         &mut self,
     ) -> Result<Option<model::EmailRegistrationLimits>, DieselDatabaseError> {

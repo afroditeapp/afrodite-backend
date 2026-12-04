@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Admin API `get_account_id_from_email` now also finds accounts with a
+  matching pending email address change.
+
 ## [0.27.2] - 2026-11-25
 
 ### Added

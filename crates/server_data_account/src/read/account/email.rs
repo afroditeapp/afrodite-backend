@@ -29,6 +29,19 @@ impl ReadCommandsAccountEmail<'_> {
             .into_error()
     }
 
+    pub async fn account_id_from_email_or_pending_email(
+        &self,
+        email: model_account::EmailAddress,
+    ) -> Result<Option<AccountIdInternal>, DataError> {
+        self.db_read(move |mut cmds| {
+            cmds.account()
+                .email()
+                .account_id_from_email_or_pending_email(email)
+        })
+        .await
+        .into_error()
+    }
+
     /// Load all login tokens from DB at once (for startup restoration).
     pub async fn all_email_login_tokens(&self) -> Result<Vec<EmailLoginTokenRow>, DataError> {
         self.db_read(move |mut cmds| cmds.account().email().all_email_login_tokens())

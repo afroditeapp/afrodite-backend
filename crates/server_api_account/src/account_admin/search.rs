@@ -14,6 +14,9 @@ const PATH_GET_ACCOUNT_ID_FROM_EMAIL: &str = "/account_api/get_account_id_from_e
 
 /// Get account ID from email
 ///
+/// If no account has the email address as its current email address, the
+/// first account with a matching pending email address change is returned.
+///
 /// # Access
 ///
 /// Permission [model_account::Permissions::admin_find_account_by_email_address] is required.
@@ -43,7 +46,7 @@ pub async fn get_account_id_from_email(
         .read()
         .account()
         .email()
-        .account_id_from_email(email.email)
+        .account_id_from_email_or_pending_email(email.email)
         .await?;
 
     let r = GetAccountIdFromEmailResult {
