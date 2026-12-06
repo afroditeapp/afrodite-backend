@@ -11,6 +11,8 @@
 - Admin profile iterator filters `profile_name_contains` and `email_contains`
   (case insensitive substring match). `email_contains` matches current or
   pending email address.
+- Admin profile iterator extra info settings `account_id_db` and
+  `account_created_time`.
 
 ### Changed
 

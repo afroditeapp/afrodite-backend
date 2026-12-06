@@ -247,6 +247,10 @@ impl ReadCommandsProfileIterator<'_> {
                 account_id: data.id.uuid,
                 age: data.profile.age,
                 name: data.profile.profile_name,
+                account_id_db: extra_info.account_id_db.then_some(data.id.id),
+                account_created_time: extra_info
+                    .account_created_time
+                    .then_some(data.account_created_time),
                 account_state: extra_info
                     .account_state
                     .then(|| data.state.state_container().account_state()),

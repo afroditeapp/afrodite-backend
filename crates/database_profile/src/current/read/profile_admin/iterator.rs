@@ -32,7 +32,7 @@ impl CurrentReadProfileIterator<'_> {
         &mut self,
         settings: ProfileIteratorSettings,
     ) -> Result<(Vec<ProfileIteratorPageData>, bool), DieselDatabaseError> {
-        use crate::schema::{account_id, profile, shared_state};
+        use crate::schema::{account_id, account_state, profile, shared_state};
 
         const PAGE_SIZE: i64 = 25;
 
@@ -41,10 +41,12 @@ impl CurrentReadProfileIterator<'_> {
         let mut query = account_id::table
             .inner_join(profile::table)
             .inner_join(shared_state::table)
+            .inner_join(account_state::table.on(account_state::account_id.eq(account_id::id)))
             .select((
                 AccountIdInternal::as_select(),
                 ProfileInternal::as_select(),
                 AccountStateRelatedSharedState::as_select(),
+                account_state::account_created_unix_time,
             ))
             .into_boxed();
 
@@ -89,6 +91,7 @@ impl CurrentReadProfileIterator<'_> {
             AccountIdInternal,
             ProfileInternal,
             AccountStateRelatedSharedState,
+            UnixTime,
         )> = query
             .limit(limit)
             .offset(PAGE_SIZE.saturating_mul(settings.page))
@@ -100,7 +103,14 @@ impl CurrentReadProfileIterator<'_> {
         Ok((
             data.into_iter()
                 .take(PAGE_SIZE.try_into().unwrap_or(usize::MAX))
-                .map(|(id, profile, state)| ProfileIteratorPageData { id, profile, state })
+                .map(
+                    |(id, profile, state, account_created_time)| ProfileIteratorPageData {
+                        id,
+                        profile,
+                        state,
+                        account_created_time,
+                    },
+                )
                 .collect(),
             has_more_pages,
         ))

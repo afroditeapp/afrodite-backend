@@ -4,7 +4,7 @@ use model::{
 };
 use model_server_data::ProfileInternal;
 use serde::{Deserialize, Serialize};
-use simple_backend_model::NonEmptyString;
+use simple_backend_model::{NonEmptyString, UnixTime};
 use utoipa::ToSchema;
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
@@ -73,6 +73,12 @@ impl AccountFilters {
 pub struct AccountExtraInfoSettings {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[schema(default = false)]
+    pub account_id_db: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[schema(default = false)]
+    pub account_created_time: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[schema(default = false)]
     pub account_state: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[schema(default = false)]
@@ -135,6 +141,7 @@ pub struct ProfileIteratorPageData {
     pub id: AccountIdInternal,
     pub profile: ProfileInternal,
     pub state: AccountStateRelatedSharedState,
+    pub account_created_time: UnixTime,
 }
 
 /// Login session info for account extra info.
@@ -174,6 +181,12 @@ pub struct ProfileIteratorPageValue {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(nullable = false)]
     pub name: Option<NonEmptyString>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub account_id_db: Option<AccountIdDb>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(nullable = false)]
+    pub account_created_time: Option<UnixTime>,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(nullable = false)]
     pub account_state: Option<AccountState>,
