@@ -868,6 +868,8 @@ pub mod set_account_ban_state;
 pub use self::set_account_ban_state::SetAccountBanState;
 pub mod set_email_login_enabled;
 pub use self::set_email_login_enabled::SetEmailLoginEnabled;
+pub mod set_email_verified;
+pub use self::set_email_verified::SetEmailVerified;
 pub mod set_initial_email;
 pub use self::set_initial_email::SetInitialEmail;
 pub mod set_profile_content;

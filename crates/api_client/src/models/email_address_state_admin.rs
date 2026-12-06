@@ -21,6 +21,8 @@ pub struct EmailAddressStateAdmin {
     pub email_change_verified: Option<bool>,
     #[serde(rename = "email_login_enabled", skip_serializing_if = "Option::is_none")]
     pub email_login_enabled: Option<bool>,
+    #[serde(rename = "email_verified", skip_serializing_if = "Option::is_none")]
+    pub email_verified: Option<bool>,
 }
 
 impl EmailAddressStateAdmin {
@@ -30,6 +32,7 @@ impl EmailAddressStateAdmin {
             email_change: None,
             email_change_verified: None,
             email_login_enabled: None,
+            email_verified: None,
         }
     }
 }

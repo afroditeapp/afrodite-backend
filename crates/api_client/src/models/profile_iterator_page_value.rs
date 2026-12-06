@@ -13,8 +13,13 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ProfileIteratorPageValue {
+    #[serde(rename = "account_created_time", skip_serializing_if = "Option::is_none")]
+    pub account_created_time: Option<models::UnixTime>,
     #[serde(rename = "account_id")]
     pub account_id: models::AccountId,
+    /// This is guaranteed to not be reused for another account
+    #[serde(rename = "account_id_db", skip_serializing_if = "Option::is_none")]
+    pub account_id_db: Option<i64>,
     #[serde(rename = "account_online", skip_serializing_if = "Option::is_none")]
     pub account_online: Option<bool>,
     #[serde(rename = "account_state", skip_serializing_if = "Option::is_none")]
@@ -37,7 +42,9 @@ pub struct ProfileIteratorPageValue {
 impl ProfileIteratorPageValue {
     pub fn new(account_id: models::AccountId, age: i64) -> ProfileIteratorPageValue {
         ProfileIteratorPageValue {
+            account_created_time: None,
             account_id,
+            account_id_db: None,
             account_online: None,
             account_state: None,
             age,

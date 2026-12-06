@@ -14,6 +14,10 @@ use serde::{Deserialize, Serialize};
 /// AccountExtraInfoSettings : Account list extra info settings.  Requested data which the caller does not have permission to view is omitted from the response.
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AccountExtraInfoSettings {
+    #[serde(rename = "account_created_time", skip_serializing_if = "Option::is_none")]
+    pub account_created_time: Option<bool>,
+    #[serde(rename = "account_id_db", skip_serializing_if = "Option::is_none")]
+    pub account_id_db: Option<bool>,
     #[serde(rename = "account_online", skip_serializing_if = "Option::is_none")]
     pub account_online: Option<bool>,
     #[serde(rename = "account_state", skip_serializing_if = "Option::is_none")]
@@ -36,6 +40,8 @@ impl AccountExtraInfoSettings {
     /// Account list extra info settings.  Requested data which the caller does not have permission to view is omitted from the response.
     pub fn new() -> AccountExtraInfoSettings {
         AccountExtraInfoSettings {
+            account_created_time: None,
+            account_id_db: None,
             account_online: None,
             account_state: None,
             email_address: None,

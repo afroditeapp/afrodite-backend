@@ -451,6 +451,7 @@ src/models/server_message_type.rs
 src/models/server_version.rs
 src/models/set_account_ban_state.rs
 src/models/set_email_login_enabled.rs
+src/models/set_email_verified.rs
 src/models/set_initial_email.rs
 src/models/set_profile_content.rs
 src/models/set_profile_name.rs

@@ -109,6 +109,7 @@ Class | Method | HTTP request | Description
 *AccountAdminApi* | [**post_send_custom_email_to_all_accounts**](docs/AccountAdminApi.md#post_send_custom_email_to_all_accounts) | **POST** /account_api/send_custom_email_to_all_accounts | 
 *AccountAdminApi* | [**post_set_account_locked_state**](docs/AccountAdminApi.md#post_set_account_locked_state) | **POST** /account_api/set_account_locked_state/{aid} | Set account locked state
 *AccountAdminApi* | [**post_set_ban_state**](docs/AccountAdminApi.md#post_set_ban_state) | **POST** /account_api/set_ban_state | Ban or unban account
+*AccountAdminApi* | [**post_set_email_verified**](docs/AccountAdminApi.md#post_set_email_verified) | **POST** /account_api/set_email_verified | Set email verification state for any account.
 *AccountAdminApi* | [**post_set_news_publicity**](docs/AccountAdminApi.md#post_set_news_publicity) | **POST** /account_api/set_news_publicity/{nid} | 
 *AccountAdminApi* | [**post_set_permissions**](docs/AccountAdminApi.md#post_set_permissions) | **POST** /account_api/set_permissions/{aid} | Set permissions for account
 *AccountAdminApi* | [**post_update_association_membership_type**](docs/AccountAdminApi.md#post_update_association_membership_type) | **POST** /account_api/update_association_membership_type | Change the membership type of an existing association membership.
@@ -724,6 +725,7 @@ Class | Method | HTTP request | Description
  - [ServerVersion](docs/ServerVersion.md)
  - [SetAccountBanState](docs/SetAccountBanState.md)
  - [SetEmailLoginEnabled](docs/SetEmailLoginEnabled.md)
+ - [SetEmailVerified](docs/SetEmailVerified.md)
  - [SetInitialEmail](docs/SetInitialEmail.md)
  - [SetProfileContent](docs/SetProfileContent.md)
  - [SetProfileName](docs/SetProfileName.md)

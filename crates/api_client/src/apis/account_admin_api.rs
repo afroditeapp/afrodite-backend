@@ -296,6 +296,15 @@ pub enum PostSetBanStateError {
     UnknownValue(serde_json::Value),
 }
 
+/// struct for typed errors of method [`post_set_email_verified`]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum PostSetEmailVerifiedError {
+    Status401(),
+    Status500(),
+    UnknownValue(serde_json::Value),
+}
+
 /// struct for typed errors of method [`post_set_news_publicity`]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -399,7 +408,7 @@ pub async fn delete_news_translation(configuration: &configuration::Configuratio
     }
 }
 
-/// # Access  Permission [model_account::Permissions::admin_find_account_by_email_address] is required.
+/// If no account has the email address as its current email address, the first account with a matching pending email address change is returned.  # Access  Permission [model_account::Permissions::admin_find_account_by_email_address] is required.
 pub async fn get_account_id_from_email(configuration: &configuration::Configuration, email: &str) -> Result<models::GetAccountIdFromEmailResult, Error<GetAccountIdFromEmailError>> {
     // add a prefix to parameters to efficiently prevent name collisions
     let p_path_email = email;
@@ -1430,6 +1439,36 @@ pub async fn post_set_ban_state(configuration: &configuration::Configuration, se
     } else {
         let content = resp.text().await?;
         let entity: Option<PostSetBanStateError> = serde_json::from_str(&content).ok();
+        Err(Error::ResponseError(ResponseContent { status, content, entity }))
+    }
+}
+
+/// # Access  Permission [model::Permissions::admin_change_email_address] is required.
+pub async fn post_set_email_verified(configuration: &configuration::Configuration, set_email_verified: models::SetEmailVerified) -> Result<(), Error<PostSetEmailVerifiedError>> {
+    // add a prefix to parameters to efficiently prevent name collisions
+    let p_body_set_email_verified = set_email_verified;
+
+    let uri_str = format!("{}/account_api/set_email_verified", configuration.base_path);
+    let mut req_builder = configuration.client.request(reqwest::Method::POST, &uri_str);
+
+    if let Some(ref user_agent) = configuration.user_agent {
+        req_builder = req_builder.header(reqwest::header::USER_AGENT, user_agent.clone());
+    }
+    if let Some(ref token) = configuration.bearer_access_token {
+        req_builder = req_builder.bearer_auth(token.to_owned());
+    };
+    req_builder = req_builder.json(&p_body_set_email_verified);
+
+    let req = req_builder.build()?;
+    let resp = configuration.client.execute(req).await?;
+
+    let status = resp.status();
+
+    if !status.is_client_error() && !status.is_server_error() {
+        Ok(())
+    } else {
+        let content = resp.text().await?;
+        let entity: Option<PostSetEmailVerifiedError> = serde_json::from_str(&content).ok();
         Err(Error::ResponseError(ResponseContent { status, content, entity }))
     }
 }

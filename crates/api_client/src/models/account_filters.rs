@@ -18,12 +18,18 @@ pub struct AccountFilters {
     pub account_online: Option<bool>,
     #[serde(rename = "account_state", skip_serializing_if = "Option::is_none")]
     pub account_state: Option<models::AccountState>,
+    /// Includes accounts whose current email address or pending email address change contains the provided text (case insensitive substring match).
+    #[serde(rename = "email_contains", skip_serializing_if = "Option::is_none")]
+    pub email_contains: Option<String>,
     /// Includes accounts whose latest login session basic app attestation validity matches the provided value. Valid basic app attestation means valid iOS app attestation token or valid Android app and device integrity values. Accounts without a login session are included when the value is false.
     #[serde(rename = "login_session_basic_app_attestation_validity", skip_serializing_if = "Option::is_none")]
     pub login_session_basic_app_attestation_validity: Option<bool>,
     /// Includes accounts whose latest login session IP country is not the provided country code.
     #[serde(rename = "login_session_ip_country_is_not", skip_serializing_if = "Option::is_none")]
     pub login_session_ip_country_is_not: Option<String>,
+    /// Includes accounts whose profile name contains the provided text (case insensitive substring match). Accounts without a profile name are not included.
+    #[serde(rename = "profile_name_contains", skip_serializing_if = "Option::is_none")]
+    pub profile_name_contains: Option<String>,
     #[serde(rename = "profile_visibility", skip_serializing_if = "Option::is_none")]
     pub profile_visibility: Option<models::ProfileVisibility>,
 }
@@ -34,8 +40,10 @@ impl AccountFilters {
         AccountFilters {
             account_online: None,
             account_state: None,
+            email_contains: None,
             login_session_basic_app_attestation_validity: None,
             login_session_ip_country_is_not: None,
+            profile_name_contains: None,
             profile_visibility: None,
         }
     }
