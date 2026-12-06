@@ -11,6 +11,7 @@ use server_api::{
     app::{EventManagerProvider, ReadData, WriteData},
     create_open_api_router, db_write,
 };
+use server_data::read::GetReadCommandsCommon;
 use server_data_account::{read::GetReadCommandsAccount, write::GetWriteCommandsAccount};
 use simple_backend::create_counters;
 
@@ -55,8 +56,16 @@ pub async fn get_email_address_state_admin(
         .email_address_state(target_account)
         .await?;
 
+    let email_verified = state
+        .read()
+        .common()
+        .account(target_account)
+        .await?
+        .email_verified();
+
     let email_state = EmailAddressStateAdmin {
         email: data.email,
+        email_verified,
         email_change: data.email_change,
         email_change_verified: data.email_change_verified,
         email_login_enabled: data.email_login_enabled,

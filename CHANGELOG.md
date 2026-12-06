@@ -4,6 +4,8 @@
 
 ### Added
 
+- Admin API `GET /account_api/email_address_state_admin/{aid}` now returns the
+  `email_verified` value.
 - New admin API `POST /account_api/set_email_verified` for setting the
   email verification state of any account.
 - Admin profile iterator filters `profile_name_contains` and `email_contains`
