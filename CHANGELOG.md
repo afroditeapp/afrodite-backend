@@ -19,6 +19,11 @@
 - Admin API `get_account_id_from_email` now also finds accounts with a
   matching pending email address change.
 
+### Fixed
+
+- Account creation time is now saved when the account is registered.
+  Previously the value was never written and stayed at 0.
+
 ## [0.27.2] - 2026-11-25
 
 ### Added

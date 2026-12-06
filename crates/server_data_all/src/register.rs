@@ -101,10 +101,6 @@ impl RegisterAccount<'_> {
         current
             .account()
             .data()
-            .update_account_created_unix_time(id)?;
-        current
-            .account()
-            .data()
             .insert_email_address_state(id, EmailAddressStateInternal::default())?;
         current.account().data().insert_account_state(id)?;
         current

@@ -31,7 +31,10 @@ impl CurrentWriteAccountData<'_> {
         use model::schema::account_state::dsl::*;
 
         insert_into(account_state)
-            .values((account_id.eq(id.as_db_id()),))
+            .values((
+                account_id.eq(id.as_db_id()),
+                account_created_unix_time.eq(AccountCreatedTime::current_time()),
+            ))
             .execute(self.conn())
             .into_db_error(())?;
         Ok(())
@@ -99,22 +102,6 @@ impl CurrentWriteAccountData<'_> {
             id: db_id,
             uuid: random_aid,
         })
-    }
-
-    pub fn update_account_created_unix_time(
-        &mut self,
-        id: AccountIdInternal,
-    ) -> Result<(), DieselDatabaseError> {
-        use model::schema::account_state::dsl::*;
-
-        let current_time = AccountCreatedTime::current_time();
-
-        update(account_state.find(id.as_db_id()))
-            .set(account_created_unix_time.eq(current_time))
-            .execute(self.conn())
-            .into_db_error(id)?;
-
-        Ok(())
     }
 
     pub fn set_initial_setup_completed_to_used_account_ids(
