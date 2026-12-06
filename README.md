@@ -29,8 +29,13 @@ Main branch might be broken or incompatible with the frontend.
 make run-docker-dev
 ```
 
-The command builds the Docker image and runs the backend with the
-[development config](#development-config).
+The command starts a Rust development container with the
+[development config](#development-config). Leave it running while you edit.
+Saving changes triggers
+an incremental build and restarts the server. The first build downloads and
+compiles the dependencies. Subsequent runs reuse this worktree's
+`target/docker-dev` cache. Rerun the command after changing the Dockerfile
+or `rust-toolchain.toml`.
 
 ### Ubuntu and MacOS
 

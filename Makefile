@@ -69,14 +69,16 @@ run-release:
 	RUST_LOG=$${RUST_LOG:-info} cargo run --bin afrodite-backend --release -- server
 
 run-docker-dev: config/server.toml config/simple_backend.toml config/vapid_key.pem
-	mkdir -p data
-	docker build -t afrodite-backend:dev .
-	docker run --rm -it --network host \
+	mkdir -p data target/docker-dev
+	docker build --target development -t afrodite-backend:dev .
+	docker run --rm --init --network host \
 		-e RUST_LOG=$${RUST_LOG:-info} \
 		-u "$$(id -u):$$(id -g)" \
+		-v "$$(pwd):/usr/src/afrodite-backend:ro" \
+		-v "$$(pwd)/target/docker-dev:/cache" \
 		-v "$$(pwd)/config:/config" \
 		-v "$$(pwd)/data:/data" \
-		afrodite-backend:dev server
+		afrodite-backend:dev
 
 config/%.toml: | dev-config/%.toml
 	mkdir -p config
